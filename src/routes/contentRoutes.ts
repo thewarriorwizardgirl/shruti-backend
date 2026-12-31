@@ -41,7 +41,7 @@ const summerCampImages = createCrudController(SummerCampImage, [
   "section",
   "sortOrder",
   "isPublished",
-]);
+], { section: "Workshop Highlights" });
 
 contentRoutes.post("/admin/login", login);
 

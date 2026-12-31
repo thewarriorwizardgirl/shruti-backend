@@ -1,4 +1,4 @@
-import mongoose, { type Model } from "mongoose";
+import mongoose, { type FilterQuery, type Model } from "mongoose";
 import type { NextFunction, Request, Response } from "express";
 import type { PublishableContent } from "../models/contentFields.js";
 
@@ -21,6 +21,7 @@ function getAllowedPayload(
 export function createCrudController<T extends PublishableContent>(
   contentModel: Model<T>,
   allowedFields: readonly string[],
+  queryFilter: FilterQuery<T> = {},
 ) {
   return {
     getAll: async (
@@ -30,7 +31,7 @@ export function createCrudController<T extends PublishableContent>(
     ): Promise<void> => {
       try {
         const data = await contentModel
-          .find({ isPublished: true })
+          .find({ ...queryFilter, isPublished: true })
           .sort({ sortOrder: 1, createdAt: 1 })
           .lean()
           .exec();
@@ -53,7 +54,7 @@ export function createCrudController<T extends PublishableContent>(
         }
 
         const data = await contentModel
-          .findOne({ _id: id, isPublished: true })
+          .findOne({ ...queryFilter, _id: id, isPublished: true })
           .lean()
           .exec();
         if (!data) {
@@ -74,7 +75,7 @@ export function createCrudController<T extends PublishableContent>(
     ): Promise<void> => {
       try {
         const data = await contentModel
-          .find()
+          .find(queryFilter)
           .sort({ sortOrder: 1, createdAt: 1 })
           .lean()
           .exec();
@@ -96,7 +97,7 @@ export function createCrudController<T extends PublishableContent>(
           return;
         }
 
-        const data = await contentModel.create(payload);
+        const data = await contentModel.create({ ...payload, ...queryFilter });
         response.status(201).json({ data });
       } catch (error) {
         next(error);
@@ -121,7 +122,7 @@ export function createCrudController<T extends PublishableContent>(
           return;
         }
 
-        const document = await contentModel.findById(id).exec();
+        const document = await contentModel.findOne({ ...queryFilter, _id: id }).exec();
         if (!document) {
           response.status(404).json({ error: "Content not found" });
           return;
@@ -147,7 +148,9 @@ export function createCrudController<T extends PublishableContent>(
           return;
         }
 
-        const data = await contentModel.findByIdAndDelete(id).exec();
+        const data = await contentModel
+          .findOneAndDelete({ ...queryFilter, _id: id })
+          .exec();
         if (!data) {
           response.status(404).json({ error: "Content not found" });
           return;

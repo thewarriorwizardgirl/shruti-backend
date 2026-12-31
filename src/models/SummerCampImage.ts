@@ -3,7 +3,6 @@ import type { PublishableContent } from "./contentFields.js";
 
 export const summerCampImageSections = [
   "Workshop Highlights",
-  "Hands-On Workshop Photography",
 ] as const;
 
 const summerCampImageSchema = new Schema(
